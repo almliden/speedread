@@ -1,0 +1,374 @@
+{
+  "name": "speedread",
+  "displayName": "SpeedRead",
+  "description": "Speed-read Markdown files one word at a time, in a fixed position.",
+  "version": "0.5.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:plaintext"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "speedread.toggle",
+        "title": "Start / Pause / Resume (reads the selection if there is one)",
+        "category": "SpeedRead",
+        "icon": "$(play)"
+      },
+      {
+        "command": "speedread.startAtCursor",
+        "title": "Start from Cursor",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.stop",
+        "title": "Stop",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.faster",
+        "title": "Faster",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.slower",
+        "title": "Slower",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.continue",
+        "title": "Continue Where I Left Off",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.stepBack",
+        "title": "Previous Word",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.stepForward",
+        "title": "Next Word",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.previousSentence",
+        "title": "Previous Sentence",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.nextSentence",
+        "title": "Next Sentence",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.previousParagraph",
+        "title": "Previous Paragraph",
+        "category": "SpeedRead"
+      },
+      {
+        "command": "speedread.nextParagraph",
+        "title": "Next Paragraph",
+        "category": "SpeedRead"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "speedread.toggle",
+          "when": "editorLangId == markdown || editorLangId == plaintext",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "speedread.stop",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.faster",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.slower",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.stepBack",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.stepForward",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.previousSentence",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.nextSentence",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.previousParagraph",
+          "when": "speedread.active"
+        },
+        {
+          "command": "speedread.nextParagraph",
+          "when": "speedread.active"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "speedread.toggle",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus || speedread.active"
+      },
+      {
+        "command": "speedread.faster",
+        "key": "ctrl+alt+up",
+        "mac": "cmd+alt+up",
+        "when": "speedread.active"
+      },
+      {
+        "command": "speedread.slower",
+        "key": "ctrl+alt+down",
+        "mac": "cmd+alt+down",
+        "when": "speedread.active"
+      },
+      {
+        "command": "speedread.stop",
+        "key": "escape",
+        "when": "speedread.active && editorTextFocus && !suggestWidgetVisible && !findWidgetVisible && !parameterHintsVisible && !inSnippetMode && !hasMultipleSelections && !editorHasSelection"
+      },
+      {
+        "command": "speedread.previousSentence",
+        "key": "ctrl+alt+left",
+        "mac": "ctrl+alt+left",
+        "when": "speedread.active"
+      },
+      {
+        "command": "speedread.nextSentence",
+        "key": "ctrl+alt+right",
+        "mac": "ctrl+alt+right",
+        "when": "speedread.active"
+      },
+      {
+        "command": "speedread.previousParagraph",
+        "key": "ctrl+alt+shift+left",
+        "mac": "ctrl+alt+shift+left",
+        "when": "speedread.active"
+      },
+      {
+        "command": "speedread.nextParagraph",
+        "key": "ctrl+alt+shift+right",
+        "mac": "ctrl+alt+shift+right",
+        "when": "speedread.active"
+      }
+    ],
+    "configuration": {
+      "title": "SpeedRead",
+      "properties": {
+        "speedread.wpm": {
+          "type": "number",
+          "default": 300,
+          "minimum": 60,
+          "maximum": 1500,
+          "description": "Reading speed in words per minute. Updated when you change speed while reading."
+        },
+        "speedread.wpmStep": {
+          "type": "number",
+          "default": 25,
+          "minimum": 5,
+          "description": "How much Faster / Slower changes the speed (words per minute)."
+        },
+        "speedread.rampUpWords": {
+          "type": "number",
+          "default": 10,
+          "minimum": 0,
+          "description": "Number of words over which speed ramps up after starting or resuming. 0 disables ramp-up."
+        },
+        "speedread.rampUpStartFactor": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 1,
+          "description": "Speed at the start of a ramp-up, as a fraction of the full speed (0.5 = half speed)."
+        },
+        "speedread.paragraphPause": {
+          "type": "number",
+          "default": 2.5,
+          "minimum": 1,
+          "description": "How much longer the last word of a paragraph is shown (2.5 = two and a half times as long). Headings and list items have their own settings."
+        },
+        "speedread.headingPause": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "description": "How much longer the last word of a heading is shown."
+        },
+        "speedread.listItemPause": {
+          "type": "number",
+          "default": 1.8,
+          "minimum": 1,
+          "description": "How much longer the last word of a list item is shown."
+        },
+        "speedread.sentencePause": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "description": "How much longer a word ending a sentence (. ! ?) is shown."
+        },
+        "speedread.clausePause": {
+          "type": "number",
+          "default": 1.4,
+          "minimum": 1,
+          "description": "How much longer a word ending a clause (, ; : —) is shown."
+        },
+        "speedread.wordLengthFactor": {
+          "type": "number",
+          "default": 0.04,
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Extra time for long words: added per letter beyond 6 letters (0.04 = 4% per letter, at most twice as long). 0 turns it off."
+        },
+        "speedread.rewindWords": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "description": "Words to step back when resuming after a pause, without going back into the previous paragraph. 0 turns it off."
+        },
+        "speedread.maxWordLength": {
+          "type": "number",
+          "default": 14,
+          "minimum": 6,
+          "description": "Words longer than this many characters are split into parts (at hyphens where possible)."
+        },
+        "speedread.followScroll": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scroll the editor so the word being read stays visible."
+        },
+        "speedread.showSection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the heading of the section being read at the top of the reader panel."
+        },
+        "speedread.read.codeBlocks": {
+          "type": "boolean",
+          "default": false,
+          "description": "Read code blocks."
+        },
+        "speedread.read.tables": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read tables, cell by cell and row by row."
+        },
+        "speedread.read.inlineCode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read `inline code`."
+        },
+        "speedread.read.imageAltText": {
+          "type": "boolean",
+          "default": false,
+          "description": "Read the alt text of images."
+        },
+        "speedread.wordsPerFlash": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Words shown at once. Groups never run past punctuation, and words-per-minute stays accurate."
+        },
+        "speedread.atEnd": {
+          "type": "string",
+          "enum": [
+            "stay",
+            "stop",
+            "nextFile"
+          ],
+          "default": "stay",
+          "enumDescriptions": [
+            "Keep the highlight and show \"Done\".",
+            "Stop reading and clear the highlight.",
+            "Open the next file in the same folder (same file type) and keep reading."
+          ],
+          "description": "What happens when reading reaches the end of a file."
+        },
+        "speedread.fontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "Font of the word in the reader panel. Empty uses the VS Code interface font."
+        },
+        "speedread.fontSize": {
+          "type": "number",
+          "default": 48,
+          "minimum": 16,
+          "maximum": 160,
+          "description": "Font size of the word in the reader panel, in pixels."
+        },
+        "speedread.focusColor": {
+          "type": "string",
+          "default": "",
+          "description": "CSS colour of the focus letter, e.g. \"#e05252\" or \"orange\". Empty uses the theme's red."
+        },
+        "speedread.abbreviations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra abbreviations that don't end a sentence, e.g. [\"approx.\", \"ff.\"]. Common English and Swedish ones (e.g., i.e., Dr., t.ex., bl.a.) are built in."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "speedread.readBackground",
+        "description": "Background of text that has already been read.",
+        "defaults": {
+          "dark": "#3a6ea533",
+          "light": "#3a6ea522",
+          "highContrast": "#3a6ea566",
+          "highContrastLight": "#3a6ea544"
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "micromark-extension-gfm": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.20.7",
+    "@types/vscode": "~1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
