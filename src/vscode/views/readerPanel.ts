@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { splitAtOrp } from '../../core/display/orp';
 import { formatDuration } from '../../core/timing/remaining';
 import type { ReaderCommand, ReaderStyle, RenderMessage, WebviewMessage } from '../../webview/protocol';
+import { readerMarkup } from '../../webview/readerView';
 import type { ReadingSession } from '../session';
 import type { View } from './view';
 
@@ -132,25 +133,7 @@ export class ReaderPanel implements View {
   <link rel="stylesheet" href="${style}">
   <title>SpeedRead</title>
 </head>
-<body tabindex="0">
-  <main class="stage">
-    <div class="section" id="section"></div>
-    <div class="frame" id="frame">
-      <div class="tick top"></div>
-      <div class="word" id="word">
-        <span class="before" id="before"></span><span class="orp" id="orp"></span><span class="after" id="after"></span>
-      </div>
-      <div class="message" id="message"></div>
-      <div class="tick bottom"></div>
-    </div>
-    <footer class="footer">
-      <div class="progress"><div class="bar" id="bar"></div></div>
-      <div class="info">
-        <span id="status"></span>
-        <span class="keys">Space play/pause · ←→ word · ⇧←→ sentence · PgUp/PgDn paragraph · ↑↓ speed · Esc stop</span>
-      </div>
-    </footer>
-  </main>
+<body tabindex="0">${readerMarkup}
   <script nonce="${nonce}" src="${script}"></script>
 </body>
 </html>`;

@@ -1,6 +1,6 @@
 # SpeedRead
 
-Speed-read Markdown and plain text in VS Code, one word (or a few) at a time, in a fixed position.
+Speed-read Markdown and plain text in VS Code, one word (or a few) at a time, in a fixed position. Also available as a [browser extension](#browser-extension-brave-chrome-edge) for web pages.
 
 ## Using it
 
@@ -76,14 +76,32 @@ Look settings (`fontFamily`, `fontSize`, `focusColor`, `showSection`) apply imme
 
 To change the highlight colour, set `speedread.readBackground` in `workbench.colorCustomizations`.
 
+## Browser extension (Brave, Chrome, Edge)
+
+The same reader for web pages. It opens on top of the page and reads the selection, or the page's main text (found with Mozilla's Readability, so menus, ads and footers are left out). Headings, list items, emphasis, code and tables are read the same way as in Markdown.
+
+**Install in Brave:** run `npm install` and `npm run build`. Then open `brave://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `dist/browser` folder. After a rebuild, click the reload icon on the extension's card.
+
+- **Start:** click the SpeedRead toolbar button or press **Alt+Shift+R**. You can also right-click and choose **SpeedRead selection** or **SpeedRead this page**. Press the same button or shortcut again to pause and resume. Change the shortcut at `brave://extensions/shortcuts`.
+- **In the reader:** the same keys as the VS Code reader panel (Space, ←/→, Shift+←/→, Page Up/Down, ↑/↓, Esc). Clicking the word plays or pauses; × closes the reader.
+- **Move the box** by dragging it anywhere. It stays where you put it, also next time. The page stays visible and usable around it, and typing in the page's own fields isn't taken over by the reader.
+- **Read text is marked on the page**: dark blue text on light blue (about 12:1 contrast), and the current word white on dark blue. You can change the colours or turn marking off in the options. The page scrolls along to keep the current word visible (`Scroll along` in the options). The marks go away when you close the reader.
+- **Your place is remembered** per page (URL). Starting again on a page you've partly read asks whether to continue.
+- **Reading pauses** when you switch to another tab.
+- **Settings** (right-click the toolbar button → **Options**) are the same as the VS Code reading settings, plus a light/dark theme. They are synced with your browser profile.
+- **Permissions:** only `activeTab`. The extension can read a page only after you click it, use the shortcut or use the context menu on that page. Browser pages (`brave://…`, the Web Store) can't be read; the button shows a red "!" there.
+
+Not in the browser version: `atEnd`.
+
 ## Development
 
 ```sh
 npm install
 npm test            # unit + smoke tests (no VS Code needed)
 npm run typecheck
-npm run build       # bundles into dist/
+npm run build       # bundles into dist/ (dist/browser is the browser extension)
 npm run package     # builds speedread-<version>.vsix
+npm run icons       # renders media/logo.svg into the PNG icons (checked in)
 ```
 
 Press **F5** in VS Code to launch a development window with the extension loaded.
@@ -116,10 +134,26 @@ src/
 │  ├─ config.ts           VS Code settings → core Settings
 │  ├─ context.ts          when-clause keys for keybindings
 │  └─ views/              reader panel, highlight, status bar, follow-scroll (each implements View)
-└─ webview/               the reader panel's page (runs in the panel, not in Node)
+├─ webview/               the reader's page, shared by the VS Code panel and the browser overlay
+│  ├─ readerView.ts       markup, rendering of RenderMessages, reader keys
+│  └─ reader.ts           the VS Code panel's script (runs in the panel, not in Node)
+└─ browser/               the browser extension (Manifest V3)
+   ├─ manifest.json       version is filled in from package.json by build.mjs
+   ├─ background.ts       toolbar button, shortcut, context menu → injects content.ts
+   ├─ content.ts          owns the session and overlay on the page (like controller.ts)
+   ├─ session.ts          text + one Player (like vscode/session.ts, without editor events)
+   ├─ extract.ts          page / selection HTML → Markdown for the core tokenizer
+   ├─ pageText.ts         finds the words being read in the live page (by their letters and digits)
+   ├─ highlighter.ts      marks read text and the current word (CSS Custom Highlight API)
+   ├─ overlay.ts          the reader on top of the page, in a shadow root; dragging
+   ├─ settings.ts         chrome.storage.sync → core Settings + look settings
+   ├─ positions.ts        remembers where reading stopped, per URL, and where the box was put
+   └─ options.*           the options page
+media/                    logo.svg (source of all icons) and the VS Code icon
 test/
 ├─ core/                  unit tests for src/core
-└─ vscode/                smoke tests of the VS Code layer against a fake `vscode` API
+├─ vscode/                smoke tests of the VS Code layer against a fake `vscode` API
+└─ browser/               tests of page extraction, finding words on the page (happy-dom) and browser settings
 ```
 
 ### Adding things
