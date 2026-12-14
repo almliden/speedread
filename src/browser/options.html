@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeedRead settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" alt="" width="48" height="48">
+    <div>
+      <h1>SpeedRead</h1>
+      <p>Changes are saved right away. Look settings apply immediately; reading settings the next time you start.</p>
+    </div>
+  </header>
+  <main id="form"></main>
+  <section class="actions">
+    <button id="reset">Reset to defaults</button>
+    <button id="forget">Forget saved reading positions</button>
+    <span id="status" role="status"></span>
+  </section>
+  <section class="help">
+    <h2>Using it</h2>
+    <p>Click the toolbar button or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> to read the selection, or the page's main text if nothing is selected. Right-click for <em>SpeedRead selection</em> and <em>SpeedRead this page</em>.
+      Change the shortcut at <code>brave://extensions/shortcuts</code>.</p>
+    <p>In the reader: <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> word · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> sentence · <kbd>PgUp</kbd><kbd>PgDn</kbd> paragraph · <kbd>↑</kbd><kbd>↓</kbd> speed · <kbd>Esc</kbd> close. Clicking the word plays/pauses.</p>
+  </section>
+  <script src="options.js"></script>
+</body>
+</html>

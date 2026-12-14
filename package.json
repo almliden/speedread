@@ -4,6 +4,7 @@
   "description": "Speed-read Markdown files one word at a time, in a fixed position.",
   "version": "0.5.0",
   "publisher": "local",
+  "icon": "media/icon.png",
   "license": "UNLICENSED",
   "private": true,
   "engines": {
@@ -352,10 +353,12 @@
     "watch": "node build.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "icons": "node scripts/icons.mjs",
     "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license",
     "vscode:prepublish": "npm run build"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-frontmatter": "^2.0.1",
     "mdast-util-gfm": "^3.1.0",
@@ -363,11 +366,14 @@
     "micromark-extension-gfm": "^3.0.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/chrome": "^0.3.9",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.20.7",
     "@types/vscode": "~1.85.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

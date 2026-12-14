@@ -1,0 +1,117 @@
+/*
+ * The browser overlay around the reader. reader.css styles the reader itself
+ * with --vscode-* variables; here they are defined for light and dark.
+ */
+
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  /* The page stays usable around the box. */
+  pointer-events: none;
+
+  --vscode-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vscode-editor-font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --vscode-editor-foreground: #1f2328;
+  --vscode-descriptionForeground: #6e7781;
+  --vscode-textLink-foreground: #2f5bb7;
+  --vscode-charts-red: #d93838;
+  --vscode-editorWidget-border: #d0d7de;
+  --vscode-progressBar-background: #2f5bb7;
+  --sr-card-background: #ffffff;
+}
+
+:host([data-theme='dark']) {
+  --vscode-editor-foreground: #e6edf3;
+  --vscode-descriptionForeground: #9198a1;
+  --vscode-textLink-foreground: #7aa2f7;
+  --vscode-charts-red: #ff5a5a;
+  --vscode-editorWidget-border: #3d444d;
+  --vscode-progressBar-background: #7aa2f7;
+  --sr-card-background: #161b26;
+}
+
+/* Placed (and moved by dragging) by overlay.ts via left/top. */
+.card {
+  position: absolute;
+  pointer-events: auto;
+  width: min(760px, calc(100vw - 16px));
+  height: min(260px, calc(100vh - 16px));
+  background: var(--sr-card-background);
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  outline: none;
+  line-height: normal;
+  text-align: left;
+  font-size: 16px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+}
+
+.close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-descriptionForeground);
+  font: 1.4rem/1 var(--vscode-font-family);
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--vscode-editorWidget-border);
+}
+
+.frame {
+  cursor: pointer;
+}
+.section {
+  padding-right: 2.5rem;
+}
+
+.prompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--sr-card-background);
+  color: var(--vscode-editor-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: 1.1rem;
+}
+.prompt[hidden] {
+  display: none;
+}
+.prompt .buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+.prompt button {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--vscode-editorWidget-border);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.prompt button.primary {
+  background: var(--vscode-progressBar-background);
+  border-color: transparent;
+  color: var(--sr-card-background);
+}
